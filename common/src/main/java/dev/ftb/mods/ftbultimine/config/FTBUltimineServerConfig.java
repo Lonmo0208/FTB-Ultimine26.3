@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -37,6 +38,8 @@ public interface FTBUltimineServerConfig {
 			.comment("Right-click with a shovel with the Ultimine key held to flatten multiple grass/dirt blocks into dirt paths");
 	BooleanValue RIGHT_CLICK_HOE = FEATURES.addBoolean("right_click_hoe", true)
 			.comment("Right-click with a hoe with the Ultimine key held to till multiple grass/dirt blocks into farmland");
+	BooleanValue RIGHT_CLICK_PLANTING = FEATURES.addBoolean("right_click_planting", true)
+			.comment("Right-click with seeds (wheat, carrots, potatoes, etc.) on farmland with the Ultimine key held to plant on multiple farmland blocks at once");
 	BooleanValue RIGHT_CLICK_HARVESTING = FEATURES.addBoolean("right_click_harvesting", true)
 			.comment("Right-click crops with the Ultimine key held to harvest multiple crop blocks");
 	BooleanValue RIGHT_CLICK_CRYSTALS = FEATURES.addBoolean("right_click_crystals", true)
@@ -123,6 +126,12 @@ public interface FTBUltimineServerConfig {
 	private static double getAttrSafe(ServerPlayer player, Holder<Attribute> attr) {
 		return player.getAttributes().hasAttribute(attr) ? player.getAttributeValue(attr) : 0.0;
 	}
+
+    static boolean isToolTooDamagedToContinue(ItemStack stack) {
+		return PREVENT_TOOL_BREAK.get() > 0
+				&& stack.isDamageableItem()
+				&& stack.getDamageValue() >= stack.getMaxDamage() - FTBUltimineServerConfig.PREVENT_TOOL_BREAK.get();
+    }
 
 	class BlockTagsConfig {
 		private final StringListValue value;
