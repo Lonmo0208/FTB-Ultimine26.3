@@ -31,7 +31,7 @@ public enum FramedBlocksRightClickHandler implements RightClickHandler {
         double range = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
 
         if (player.pick(player.isCreative() ? range + 0.5 : range, 1.0F, false) instanceof BlockHitResult bhr) {
-            Vec3 relativeHitLocation = bhr.getLocation().subtract(bhr.getBlockPos().getCenter());
+            Vec3 relativeHitLocation = bhr.getLocation().subtract(Vec3.atCenterOf(bhr.getBlockPos()));
             Direction hitFace = bhr.getDirection();
             BlockState originalState = level.getBlockState(bhr.getBlockPos());
             Direction originalFace = getBlockstateDirection(originalState);
@@ -43,7 +43,7 @@ public enum FramedBlocksRightClickHandler implements RightClickHandler {
                     Direction facing = getBlockstateDirection(state);
                     Vec3 rotatedHitLocation = new Vec3(relativeHitLocation.toVector3f().rotate(rotation(originalFace, facing)));
                     Direction rotatedFace = rotateDirection(hitFace, originalFace, facing);
-                    BlockHitResult rotatedHit = new BlockHitResult(pos.getCenter().add(rotatedHitLocation), rotatedFace, pos, false);
+                    BlockHitResult rotatedHit = new BlockHitResult(Vec3.atCenterOf(pos).add(rotatedHitLocation), rotatedFace, pos, false);
                     InteractionResult interaction = state.useItemOn(player.getItemInHand(hand), level, player, hand, rotatedHit);
                     if (interaction.consumesAction()) {
                         affected++;
